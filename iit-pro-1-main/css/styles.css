@@ -3967,3 +3967,13 @@ html.dark th {
     padding: 22px 18px 32px;
   }
 }
+
+/* Hide legacy inline preview tabs, sections, and buttons (now permanently on RHS) */
+#pdf-preview-section,
+[id*="pdf-preview-section"],
+[id*="-preview-tab"],
+[id*="-preview-btn"],
+[id*="btn-tab-preview"] {
+  display: none !important;
+}
+

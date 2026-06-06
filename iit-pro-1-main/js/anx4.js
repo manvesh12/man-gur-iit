@@ -436,7 +436,7 @@ function uploadClusters(event, btn) {
 }
 
 // â”€â”€ Multi-Table PDF Export (Portrait Layout - Pure Black & White) â”€â”€
-function exportPDF() {
+function exportAnx4PDF(isLivePreview = false) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
@@ -861,4 +861,14 @@ function downloadPdfAnx4() {
   a.click();
   document.body.removeChild(a);
 }
+
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#individual-routes-container, #cluster-routes-container')) {
+    if (window.anx4DebounceTimer) clearTimeout(window.anx4DebounceTimer);
+    window.anx4DebounceTimer = setTimeout(() => {
+       exportAnx4PDF(true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
+});
 

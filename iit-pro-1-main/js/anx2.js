@@ -755,3 +755,13 @@ function downloadPdfAnx2() {
   document.body.removeChild(a);
 }
 
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx2 table')) {
+    if (window.anx2DebounceTimer) clearTimeout(window.anx2DebounceTimer);
+    window.anx2DebounceTimer = setTimeout(() => {
+       exportAnx2PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
+});
+

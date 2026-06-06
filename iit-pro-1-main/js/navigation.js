@@ -216,7 +216,8 @@ function showView(id, btn, push = true) {
   }
   if (S.activeProject && typeof updateActiveProjectCardUI === 'function') updateActiveProjectCardUI();
   
-  if (['front-matter', 'chapters', 'plates'].includes(id)) {
+  const previewSections = ['front-matter', 'chapters', 'plates', 'anx1', 'anx2', 'anx3', 'anx4', 'anx5', 'anx6', 'anx7'];
+  if (previewSections.includes(id)) {
     if (window.pdfPreview) window.pdfPreview.show(id);
   } else {
     if (window.pdfPreview) window.pdfPreview.hide();

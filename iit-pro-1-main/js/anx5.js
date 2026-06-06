@@ -1,4 +1,4 @@
-﻿/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    ANNEXURE V â€” SAND MINING REPORT
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
@@ -846,5 +846,15 @@ window.handlePDFUploadAnx5 = handlePDFUploadAnx5;
 // Restore saved headings on page load
 document.addEventListener('DOMContentLoaded', function () {
   setTimeout(loadAnx5Headings, 50);
+});
+
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx5 table')) {
+    if (window.anx5DebounceTimer) clearTimeout(window.anx5DebounceTimer);
+    window.anx5DebounceTimer = setTimeout(() => {
+       exportAnx5PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
 });
 

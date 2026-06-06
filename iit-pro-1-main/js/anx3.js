@@ -621,3 +621,13 @@ window.addEventListener('DOMContentLoaded', () => {
   renderPdfUploadUI();
 });
 
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx3 table')) {
+    if (window.anx3DebounceTimer) clearTimeout(window.anx3DebounceTimer);
+    window.anx3DebounceTimer = setTimeout(() => {
+       exportAnx3PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
+});
+

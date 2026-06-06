@@ -20,7 +20,14 @@ const pdfPreview = {
   SECTION_TITLES: {
     'front-matter': 'PDF Preview',
     'chapters': 'PDF Preview',
-    'plates': 'PDF Preview'
+    'plates': 'PDF Preview',
+    'anx1': 'Annexure I Preview',
+    'anx2': 'Annexure II Preview',
+    'anx3': 'Annexure III Preview',
+    'anx4': 'Annexure IV Preview',
+    'anx5': 'Annexure V Preview',
+    'anx6': 'Annexure VI Preview',
+    'anx7': 'Annexure VII Preview'
   },
 
   FM_ORDER: ['cover', 'toc', 'pref', 'ack', 'cert'],
@@ -105,7 +112,67 @@ const pdfPreview = {
     }
     const mobileTabs = document.getElementById('pdf-preview-mobile-tabs');
     if (mobileTabs) mobileTabs.setAttribute('aria-hidden', 'false');
+    
     if (this.titleEl) this.titleEl.textContent = this.SECTION_TITLES[viewId] || 'PDF Preview';
+    
+    // Manage iframe vs scroll container display
+    const isAnnexure = viewId.startsWith('anx');
+    const scrollContainer = this.scrollEl;
+    const iframe = document.getElementById('pdf-preview-iframe') || document.querySelector('.pdf-preview-viewer iframe');
+    const innerBar = document.querySelector('.pdf-preview-inner-bar');
+    const floatZoom = document.querySelector('.pdf-preview-float-zoom');
+    const floatPage = document.getElementById('pdf-preview-float-page');
+    const actionToolbarLeft = document.querySelector('.pdf-preview-actions-left');
+    
+    if (isAnnexure) {
+      if (scrollContainer) scrollContainer.style.display = 'none';
+      if (innerBar) innerBar.style.display = 'none';
+      if (floatZoom) floatZoom.style.display = 'none';
+      if (floatPage) floatPage.style.display = 'none';
+      if (actionToolbarLeft) actionToolbarLeft.style.display = 'none';
+      
+      if (iframe) {
+        iframe.style.display = 'block';
+        const iframeIdMap = {
+          'anx1': 'pdf-iframe',
+          'anx2': 'pdf-iframe-anx2',
+          'anx3': 'pdf-iframe-anx3',
+          'anx4': 'pdf-iframe-anx4',
+          'anx5': 'pdf-iframe-anx5',
+          'anx6': 'pdf-iframe-anx6',
+          'anx7': 'pdf-iframe-anx7'
+        };
+        iframe.id = iframeIdMap[viewId] || 'pdf-preview-iframe';
+        
+        // Load existing PDF if available
+        const savedPdf = S.activeProject && S.activeProject.pdfData && S.activeProject.pdfData[viewId];
+        if (savedPdf) {
+          iframe.src = savedPdf;
+        } else {
+          iframe.src = 'about:blank';
+          // Auto-trigger live preview generation
+          const exportFnName = 'export' + viewId.charAt(0).toUpperCase() + viewId.slice(1) + 'PDF';
+          if (typeof window[exportFnName] === 'function') {
+            setTimeout(() => {
+              window[exportFnName](null, true);
+            }, 300);
+          }
+        }
+      }
+    } else {
+      if (scrollContainer) scrollContainer.style.display = 'flex';
+      if (innerBar) innerBar.style.display = 'flex';
+      if (floatZoom) floatZoom.style.display = 'flex';
+      if (floatPage) floatPage.style.display = 'block';
+      if (actionToolbarLeft) actionToolbarLeft.style.display = 'flex';
+      
+      if (iframe) {
+        iframe.style.display = 'none';
+        iframe.src = 'about:blank';
+        iframe.id = 'pdf-preview-iframe';
+      }
+    }
+
     this.scale = 1.0;
     this.refresh();
     if (window.initLucide) initLucide();
@@ -139,11 +206,60 @@ const pdfPreview = {
   },
 
   refresh() {
-    if (!this.body || !this.currentView) return;
-    switch (this.currentView) {
-      case 'front-matter': this.renderFrontMatter(); break;
-      case 'chapters': this.renderChapters(); break;
-      case 'plates': this.renderPlates(); break;
+    if (!this.currentView) return;
+    
+    const viewId = this.currentView;
+    const isAnnexure = viewId.startsWith('anx');
+    
+    if (isAnnexure) {
+      const uploadedImgs = S.uploadedPDFs && S.uploadedPDFs[viewId];
+      const iframe = document.getElementById(viewId === 'anx1' ? 'pdf-iframe' : 'pdf-iframe-' + viewId) || document.getElementById('pdf-preview-iframe');
+      const scrollContainer = this.scrollEl;
+      const innerBar = document.querySelector('.pdf-preview-inner-bar');
+      const floatZoom = document.querySelector('.pdf-preview-float-zoom');
+      const floatPage = document.getElementById('pdf-preview-float-page');
+      const actionToolbarLeft = document.querySelector('.pdf-preview-actions-left');
+      
+      if (uploadedImgs && uploadedImgs.length) {
+        if (iframe) iframe.style.display = 'none';
+        if (scrollContainer) scrollContainer.style.display = 'flex';
+        if (innerBar) innerBar.style.display = 'flex';
+        if (floatZoom) floatZoom.style.display = 'flex';
+        if (floatPage) floatPage.style.display = 'block';
+        if (actionToolbarLeft) actionToolbarLeft.style.display = 'flex';
+        
+        this.renderPages(uploadedImgs);
+      } else {
+        if (scrollContainer) scrollContainer.style.display = 'none';
+        if (innerBar) innerBar.style.display = 'none';
+        if (floatZoom) floatZoom.style.display = 'none';
+        if (floatPage) floatPage.style.display = 'none';
+        if (actionToolbarLeft) actionToolbarLeft.style.display = 'none';
+        
+        if (iframe) {
+          iframe.style.display = 'block';
+          const savedPdf = S.activeProject && S.activeProject.pdfData && S.activeProject.pdfData[viewId];
+          if (savedPdf && iframe.src !== savedPdf) {
+            iframe.src = savedPdf;
+          } else if (!savedPdf) {
+            iframe.src = 'about:blank';
+            // Auto-trigger live preview generation
+            const exportFnName = 'export' + viewId.charAt(0).toUpperCase() + viewId.slice(1) + 'PDF';
+            if (typeof window[exportFnName] === 'function') {
+              setTimeout(() => {
+                window[exportFnName](null, true);
+              }, 300);
+            }
+          }
+        }
+      }
+    } else {
+      if (!this.body) return;
+      switch (this.currentView) {
+        case 'front-matter': this.renderFrontMatter(); break;
+        case 'chapters': this.renderChapters(); break;
+        case 'plates': this.renderPlates(); break;
+      }
     }
     if (window.initLucide) initLucide();
   },

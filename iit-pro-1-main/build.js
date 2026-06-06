@@ -28,6 +28,7 @@ const JS_FILES = [
   'js/pdf.js',
   'js/pdf-preview.js',
   'js/audit-logs.js',
+  'js/sdlc.js',
   'js/main.js'
 ];
 

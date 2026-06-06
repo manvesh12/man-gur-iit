@@ -354,6 +354,89 @@ function generateFinalPDF() {
     body:S.signatures.map(s=>[s.order,s.role,s.name,s.signed?'SIGNED':'PENDING',s.signedAt||'—',s.method||'—'])
   });
 
+  // SDLC COMPARISON & RECONCILIATION REPORT (APPENDED AT THE END)
+  if (S.sdlcData && S.sdlcData.projectId === S.activeProject.id && S.sdlcData.verified) {
+    doc.addPage();
+    addPageHeader('SDLC RECONCILIATION REPORT');
+    y = 25;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(...navyArr);
+    doc.text('SDLC SURVEY VERIFICATION REPORT', W/2, y, {align:'center'});
+    y += 12;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(50, 50, 70);
+    const sdlcDesc = "In compliance with EMGSM 2020 guidelines, this annexure presents the joint physical verification and reconciliation results conducted by the Sub-Divisional Level Committee (SDLC). The tables below highlight differences compared between the draft DSR and the verified ground survey data.";
+    const linesDesc = doc.splitTextToSize(sdlcDesc, W - 2*pad);
+    doc.text(linesDesc, pad, y);
+    y += linesDesc.length * 5 + 8;
+
+    // 1. Annexure IV Comparison
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('Annexure IV — Route Carrying Capacity Verification', pad, y);
+    y += 5;
+    doc.autoTable({
+      startY: y,
+      margin: {left:pad, right:pad},
+      styles: {fontSize: 8},
+      headStyles: {fillColor: navyArr},
+      head: [['Route Name', 'DSR Value', 'SDLC Value', 'Variance', 'Status']],
+      body: S.sdlcData.anx4.map(row => [row.name, row.dsrVal, row.sdlcVal, row.variance, row.matched ? 'MATCHED' : 'RECONCILED'])
+    });
+    y = doc.lastAutoTable.finalY + 10;
+
+    // 2. Annexure V Comparison
+    if (y > 220) { doc.addPage(); addPageHeader('SDLC RECONCILIATION REPORT'); y = 25; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('Annexure V — Elevation Bench Marks Verification', pad, y);
+    y += 5;
+    doc.autoTable({
+      startY: y,
+      margin: {left:pad, right:pad},
+      styles: {fontSize: 8},
+      headStyles: {fillColor: navyArr},
+      head: [['BM Station ID', 'DSR Coordinates', 'SDLC Coordinates', 'DSR Elevation', 'SDLC Elevation', 'Status']],
+      body: S.sdlcData.anx5.map(row => [row.id, row.dsrCoords, row.sdlcCoords, row.dsrElev, row.sdlcElev, row.matched ? 'MATCHED' : 'RECONCILED'])
+    });
+    y = doc.lastAutoTable.finalY + 10;
+
+    // 3. Annexure VI Comparison
+    if (y > 220) { doc.addPage(); addPageHeader('SDLC RECONCILIATION REPORT'); y = 25; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('Annexure VI — Quarry Cluster Area Verification', pad, y);
+    y += 5;
+    doc.autoTable({
+      startY: y,
+      margin: {left:pad, right:pad},
+      styles: {fontSize: 8},
+      headStyles: {fillColor: navyArr},
+      head: [['Cluster ID', 'DSR Area', 'SDLC Area', 'Variance', 'Status']],
+      body: S.sdlcData.anx6.map(row => [row.id, row.dsrVal, row.sdlcVal, row.variance, row.matched ? 'MATCHED' : 'RECONCILED'])
+    });
+    y = doc.lastAutoTable.finalY + 10;
+
+    // 4. Annexure VII Comparison
+    if (y > 220) { doc.addPage(); addPageHeader('SDLC RECONCILIATION REPORT'); y = 25; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('Annexure VII — Transportation Traffic Density Verification', pad, y);
+    y += 5;
+    doc.autoTable({
+      startY: y,
+      margin: {left:pad, right:pad},
+      styles: {fontSize: 8},
+      headStyles: {fillColor: navyArr},
+      head: [['Corridor / Route Name', 'DSR Traffic Density', 'SDLC Traffic Density', 'Variance', 'Status']],
+      body: S.sdlcData.anx7.map(row => [row.name, row.dsrVal, row.sdlcVal, row.variance, row.matched ? 'MATCHED' : 'RECONCILED'])
+    });
+  }
+
   // FOOTER ON ALL PAGES
   const total=doc.getNumberOfPages();
   for (let p=1;p<=total;p++) {

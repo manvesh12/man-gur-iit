@@ -4,14 +4,22 @@
 function switchAuthMode(mode) {
   const facultyTab = document.getElementById('tab-btn-faculty');
   const authorityTab = document.getElementById('tab-btn-authority');
+  const sdlcTab = document.getElementById('tab-btn-sdlc');
   const facultyForm = document.getElementById('auth-form-faculty');
   const authorityForm = document.getElementById('auth-form-authority');
+  const sdlcForm = document.getElementById('auth-form-sdlc');
 
   if (facultyTab && authorityTab && facultyForm && authorityForm) {
     facultyTab.classList.toggle('active', mode === 'faculty');
     authorityTab.classList.toggle('active', mode === 'authority');
+    if (sdlcTab) sdlcTab.classList.toggle('active', mode === 'sdlc');
+    
     facultyForm.classList.toggle('active', mode === 'faculty');
     authorityForm.classList.toggle('active', mode === 'authority');
+    if (sdlcForm) {
+      sdlcForm.style.display = mode === 'sdlc' ? 'flex' : 'none';
+      sdlcForm.classList.toggle('active', mode === 'sdlc');
+    }
   }
   
   if (window.initLucide) initLucide();
@@ -176,6 +184,24 @@ function doLogout() {
   }
 }
 
+async function doSdlcLogin() {
+  const email = document.getElementById('sdlc-email').value.trim();
+  const pass = document.getElementById('sdlc-pass').value;
+  const err = document.getElementById('sdlc-error');
+  if (!email || !pass) { err.style.display='block'; err.textContent='Please fill all fields.'; return; }
+  err.style.display='none';
+  
+  if (email === 'sdlc@punjab.gov.in' && pass === 'sdlc123') {
+    localStorage.setItem('dsr_token', 'demo_sdlc_token');
+    S.user = { name: 'SDLC Committee', email: email, role: 'sdlc', district: 'Jalandhar' };
+    S.role = 'sdlc';
+    await showAppScreen();
+  } else {
+    err.style.display='block';
+    err.textContent='Invalid SDLC credentials. Use sdlc@punjab.gov.in / sdlc123.';
+  }
+}
+
 async function showAppScreen() {
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-app').classList.add('active');
@@ -186,7 +212,9 @@ async function showAppScreen() {
   const init = S.user.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
   document.getElementById('sb-avatar').textContent = init;
   document.getElementById('sb-uname').textContent = S.user.name;
-  document.getElementById('sb-urole').textContent = S.role==='admin'?'System Admin':S.role==='reviewer'?'Section Reviewer':'Report Coordinator';
+  
+  const isSdlc = S.role === 'sdlc';
+  document.getElementById('sb-urole').textContent = S.role==='admin'?'System Admin':S.role==='reviewer'?'Section Reviewer':isSdlc?'SDLC Committee':'Report Coordinator';
   
   // Toggle visibility of admin sections in the sidebar
   const navAuditLogs = document.getElementById('nav-audit-logs');
@@ -198,9 +226,26 @@ async function showAppScreen() {
     navUsers.style.display = S.role === 'admin' ? 'block' : 'none';
   }
 
+  // SDLC Sidebar Section Toggles
+  const sdlcNav = document.getElementById('sdlc-nav');
+  if (sdlcNav) sdlcNav.style.display = isSdlc ? 'block' : 'none';
+  
+  ['report-nav', 'annexure-nav', 'tables-nav', 'finalize-nav'].forEach(navId => {
+    const el = document.getElementById(navId);
+    if (el) {
+      if (isSdlc) el.style.display = 'none';
+    }
+  });
+
   await initApp();
 
-  const targetView = window.location.hash ? window.location.hash.slice(1).trim() : currentViewId;
+  let targetView = window.location.hash ? window.location.hash.slice(1).trim() : currentViewId;
+  if (isSdlc) {
+    targetView = 'sdlc-portal';
+  } else if (targetView === 'sdlc-portal') {
+    targetView = 'dashboard';
+  }
+  
   if (targetView && document.getElementById('view-' + targetView)) {
     showView(targetView, null, false);
   } else {

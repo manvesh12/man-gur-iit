@@ -500,3 +500,12 @@ function downloadPdfAnx1() {
   document.body.removeChild(a);
 }
 
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx1 table')) {
+    if (window.anx1DebounceTimer) clearTimeout(window.anx1DebounceTimer);
+    window.anx1DebounceTimer = setTimeout(() => {
+       exportAnx1PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
+});

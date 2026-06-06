@@ -8,7 +8,7 @@
  */
 function isUserReadOnly() {
   if (typeof S === 'undefined' || !S || !S.role) return true;
-  return S.role !== 'user';
+  return S.role !== 'user' && S.role !== 'admin';
 }
 
 /**
@@ -47,14 +47,13 @@ function enforceActiveViewHierarchy() {
   const viewId = activeView.id.replace('view-', '');
   
   // Decide readOnly status for the elements inside this specific view:
-  // - Officer ('user') can edit report data views, but has no admin privileges.
-  // - Admin ('admin') can edit 'users' (User Management) and has full project actions, but is read-only for report data content.
+  // - Officer ('user') and Admin ('admin') can edit all views.
   // - Reviewer ('reviewer') and Authority ('authority') are read-only everywhere (except reviewer comments/decisions).
   let viewReadOnly = true;
-  if (S.role === 'user') {
+  if (S.role === 'user' || S.role === 'admin') {
     viewReadOnly = false;
-  } else if (S.role === 'admin') {
-    if (['users', 'dashboard', 'projects', 'history', 'workflow'].includes(viewId)) {
+  } else if (S.role === 'sdlc') {
+    if (viewId === 'sdlc-portal') {
       viewReadOnly = false;
     }
   }
@@ -99,6 +98,12 @@ function enforceActiveViewHierarchy() {
     const onclickAttr = btn.getAttribute('onclick') || '';
     const isProjectAction = onclickAttr.includes('deleteProject') || onclickAttr.includes('newProjectModal');
     if (S.role === 'admin' && (isProjectAction || viewId === 'users')) {
+      btn.style.display = '';
+      return;
+    }
+
+    // Do not hide any buttons inside sdlc-portal for sdlc user
+    if (S.role === 'sdlc' && viewId === 'sdlc-portal') {
       btn.style.display = '';
       return;
     }

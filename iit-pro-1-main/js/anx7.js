@@ -1,4 +1,4 @@
-﻿/* ANNEXURE VII - TRANSPORTATION ROUTES */
+/* ANNEXURE VII - TRANSPORTATION ROUTES */
 window.S = window.S || { activeProject: { id: 'demo_proj', anx7PdfName: null }, projects: [] };
 window.toast = window.toast || function (msg, type) { alert('[' + (type || 'INFO').toUpperCase() + '] ' + msg); };
 window.initLucide = window.initLucide || function () { if (window.lucide) lucide.createIcons(); };
@@ -753,4 +753,14 @@ function initAnx7() {
 window.initAnx7 = initAnx7;
 
 window.addEventListener('DOMContentLoaded', initAnx7);
+
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx7 table')) {
+    if (window.anx7DebounceTimer) clearTimeout(window.anx7DebounceTimer);
+    window.anx7DebounceTimer = setTimeout(() => {
+       exportAnx7PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
+});
 

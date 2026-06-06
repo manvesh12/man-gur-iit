@@ -183,6 +183,8 @@ async function openProject(id) {
       if (stateSnapshot.auctionData) S.auctionData = stateSnapshot.auctionData;
       if (stateSnapshot.uploadedPDFs) S.uploadedPDFs = stateSnapshot.uploadedPDFs;
       if (stateSnapshot.chapterPDFs) S.chapterPDFs = stateSnapshot.chapterPDFs;
+      if (stateSnapshot.sdlcData) S.sdlcData = stateSnapshot.sdlcData;
+      else S.sdlcData = null;
       if (stateSnapshot.anx6PdfName) {
         S.activeProject.anx6PdfName = stateSnapshot.anx6PdfName;
         const index = S.projects.findIndex(p => p.id === S.activeProject.id);
@@ -252,7 +254,8 @@ async function persistProjectState() {
     uploadedPDFs: S.uploadedPDFs,
     chapterPDFs: S.chapterPDFs,
     anx6PdfName: S.activeProject.anx6PdfName,
-    anx7PdfName: S.activeProject.anx7PdfName
+    anx7PdfName: S.activeProject.anx7PdfName,
+    sdlcData: S.sdlcData
   };
   
   try {

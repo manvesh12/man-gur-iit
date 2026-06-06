@@ -1,4 +1,4 @@
-﻿/* ANNEXURE VI - FINAL CLUSTER DETAILS */
+/* ANNEXURE VI - FINAL CLUSTER DETAILS */
 window.S = window.S || { activeProject: { id: 'demo_proj', anx6PdfName: null }, projects: [] };
 window.toast = window.toast || function (msg, type) { alert('[' + (type || 'INFO').toUpperCase() + '] ' + msg); };
 window.initLucide = window.initLucide || function () { if (window.lucide) lucide.createIcons(); };
@@ -636,5 +636,15 @@ window.addEventListener('DOMContentLoaded', () => {
   renderAnx6();
   loadAnx6Headings();
   setTimeout(initLucide, 50);
+});
+
+// Auto Live Preview whenever the table changes
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#view-anx6 table')) {
+    if (window.anx6DebounceTimer) clearTimeout(window.anx6DebounceTimer);
+    window.anx6DebounceTimer = setTimeout(() => {
+       exportAnx6PDF(null, true);
+    }, 1500); // 1.5 seconds after typing stops
+  }
 });
 
