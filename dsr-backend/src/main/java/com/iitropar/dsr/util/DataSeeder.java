@@ -68,6 +68,17 @@ public class DataSeeder implements CommandLineRunner {
                     .build();
             userRepository.save(reviewer);
         }
+        if (!userRepository.existsByUsername("sdlc")) {
+            User sdlc = User.builder()
+                    .fullName("SDLC Committee")
+                    .username("sdlc")
+                    .email("sdlc@punjab.gov.in")
+                    .password(passwordEncoder.encode("sdlc123"))
+                    .role(Role.SDLC)
+                    .active(true)
+                    .build();
+            userRepository.save(sdlc);
+        }
 
         System.out.println("==========================================");
         System.out.println("Default users created:");
@@ -75,6 +86,7 @@ public class DataSeeder implements CommandLineRunner {
         System.out.println("DC: dc / dc123");
         System.out.println("Officer: officer / officer123");
         System.out.println("Reviewer: reviewer / reviewer123");
+        System.out.println("SDLC: sdlc / sdlc123");
         System.out.println("==========================================");
     }
 }

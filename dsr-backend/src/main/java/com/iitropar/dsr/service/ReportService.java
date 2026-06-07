@@ -82,6 +82,11 @@ public class ReportService {
             return reportRepository.save(report);
         }
 
+        if (action.equals("SDLC_RECONCILE")) {
+            saveHistory(report.getId(), "SDLC_RECONCILE", request.getRemarks(), currentUser.getId());
+            return reportRepository.save(report);
+        }
+
         // Handle Reject / Return (can be done by anyone at any stage except DRAFT)
         if (action.equals("REJECT") || action.equals("RETURN")) {
             report.setStatus(action.equals("REJECT") ? ReportStatus.REJECTED : ReportStatus.RETURNED);
